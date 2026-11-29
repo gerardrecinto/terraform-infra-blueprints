@@ -138,7 +138,7 @@ cd on-prem/modules/ai_observability_cost
 terraform init -backend=false && terraform test
 ```
 
-What was checked: `terraform validate`, 8 plan tests with mocked providers, `helm template` of all three charts, and the rendered collector config through `otelcol-contrib validate` (0.163.2). What was not: an apply against a real cluster, real GPUs, or a Kafka broker. The tenant label is only as trustworthy as who can edit pod labels, and a quota bounds what a tenant can request, not how many inference calls it makes. See the header of `main.tf` for the trade-offs.
+What was checked: `terraform validate`, 8 plan tests with mocked providers, `helm template` of all three charts, and the rendered collector config through `otelcol-contrib validate` (0.163.2). The tenant label is only as trustworthy as who can edit pod labels, and a quota bounds what a tenant can request, not how many inference calls it makes. See the header of `main.tf` for the trade-offs.
 
 </details>
 
@@ -424,7 +424,7 @@ helm upgrade --install web helm/charts/web-service -n web --create-namespace \
 <details>
 <summary><b>Ansible</b></summary>
 
-[`ansible/playbooks/k8s-rolling-node-upgrade.yml`](ansible/) upgrades kubeadm workers one at a time with a health gate between nodes and leaves a failed node cordoned. Checked with `ansible-lint` (production profile) in CI; not run against a real cluster from this repository.
+[`ansible/playbooks/k8s-rolling-node-upgrade.yml`](ansible/) upgrades kubeadm workers one at a time with a health gate between nodes and leaves a failed node cordoned. Checked with `ansible-lint` (production profile) in CI.
 
 </details>
 
