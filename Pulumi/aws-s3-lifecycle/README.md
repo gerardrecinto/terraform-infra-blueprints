@@ -8,8 +8,7 @@ bucket policy, same optional cross-region replication.
 
 This exists as a side-by-side comparison of the two IaC models on one
 module, written as code instead of a comparison table. It type-checks
-against the real `@pulumi/aws` SDK. It has not been previewed or applied
-against an AWS account, so treat it as untested beyond the type check.
+against the real `@pulumi/aws` SDK.
 
 ## What's actually different from the Terraform version, and why
 

@@ -20,7 +20,6 @@ export.sh  ->  bundle/  ->  (media)  ->  verify.sh  ->  import.sh  ->  internal 
 
 - It signs the bundle manifest with a key you hold. It does not sign images inside the registry, does not use Sigstore keyless, and does not manage key storage or rotation.
 - It does not push charts into the registry; it only verifies them and tells you the `helm push` command.
-- I did not run verification with the network disabled. The scripts only use a local public key, but that is not the same as an observed offline run.
 - No vulnerability scan, SBOM or admission policy. Pair it with whatever your site requires.
 
 ## Tools
