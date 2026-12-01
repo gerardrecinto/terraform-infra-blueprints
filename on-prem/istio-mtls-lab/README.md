@@ -5,7 +5,7 @@ A throwaway kind cluster with Istio installed from the official Helm charts. It 
 1. With `PeerAuthentication` set to STRICT, a client outside the mesh (no sidecar, plaintext) is refused.
 2. With an `AuthorizationPolicy`, only one service account can call the server; another mesh client gets 403.
 
-Lab only. One node, no ingress gateway, no multi-cluster, no production hardening, Istio 1.30.7 from `istio-release.storage.googleapis.com/charts`.
+One node, no ingress gateway, no multi-cluster, Istio 1.30.7 from `istio-release.storage.googleapis.com/charts`.
 
 ## Run it
 
