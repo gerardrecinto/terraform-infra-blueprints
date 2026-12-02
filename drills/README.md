@@ -34,4 +34,4 @@ A legacy stack and a "cloud" stack run side by side, each with its own Postgres.
 
 One laptop run: the copy matched (50,000 rows, same checksum), and the final step served 39 of 39 requests from the cloud side with no failures. No request failed at any step, because the proxy's health checks and retries hid the stopped app from the client. That tells you the rollback mechanism works, not that a real release would be this quiet.
 
-Limits: the proxy weights stand in for weighted DNS or a global traffic manager, which add caching delay this drill does not have. The "data copy" is a one-time dump of a quiet database, not a live replication stream with writes in flight. It is a lab, not a record of a migration I led. The plan it follows is `docs/on-prem-to-cloud-migration-plan.md`.
+Limits: the proxy weights stand in for weighted DNS or a global traffic manager, which add caching delay this drill does not have. The "data copy" is a one-time dump of a quiet database, not a live replication stream with writes in flight. The plan it follows is `docs/on-prem-to-cloud-migration-plan.md`.

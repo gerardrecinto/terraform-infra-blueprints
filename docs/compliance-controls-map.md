@@ -1,6 +1,6 @@
 # Compliance controls map (SOC 2, PCI DSS, SOX)
 
-**TL;DR: This maps controls that the modules, chart and runbooks in this repository help to implement to the control areas auditors ask about. It supports evidence gathering. It is not a compliance claim: no audit has been performed against this repository, and each organization must confirm scope and evidence with its auditors.**
+**TL;DR: This maps controls that the modules, chart and runbooks in this repository help to implement to the control areas auditors ask about. It supports evidence gathering. Each organization confirms scope and evidence with its auditors.**
 
 | Control area | What auditors look for | What this repository provides | Evidence to collect |
 |---|---|---|---|
@@ -24,7 +24,7 @@ python3 scripts/compliance_evidence.py owner/repo --json             # for a tic
 python3 scripts/compliance_evidence.py owner/repo --strict           # exit 1 if any check is not met
 ```
 
-It needs Python 3.9 or later and `gh` signed in. It only reads. A "met" row means a setting is on, not that the control works, and a call it could not make is shown as "unknown" instead of guessed. The control mapping is my reading, not an auditor's. It is not an audit.
+It needs Python 3.9 or later and `gh` signed in. It only reads. A "met" row means a setting is on, not that the control works, and a call it could not make is shown as "unknown" instead of guessed.
 
 ## Limits
 
