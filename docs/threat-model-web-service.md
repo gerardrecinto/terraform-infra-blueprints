@@ -2,7 +2,7 @@
 
 **TL;DR: A STRIDE walk-through for the reference stack in this repository (CDN or load balancer, WAF, EKS workload, managed data store). It lists each threat, the control in this repo that addresses it, and the gap you still own.**
 
-Scope: the `AWS/modules/waf_ddos` web ACL, an ALB, a workload deployed with `helm/charts/web-service` on EKS, IRSA for AWS access, and a managed data store. This is a template for a first assessment, not an audit result.
+Scope: the `AWS/modules/waf_ddos` web ACL, an ALB, a workload deployed with `helm/charts/web-service` on EKS, IRSA for AWS access, and a managed data store. This is a template for a first assessment.
 
 ## Data flow
 

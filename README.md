@@ -456,7 +456,9 @@ Commercial angle and consulting hooks: [docs/go-to-market.md](docs/go-to-market.
 
 ## Lab additions: GovCloud partitions, ECS, air-gap delivery, Istio
 
-**Partition-aware AWS modules** (`AWS/modules/partition_aware_artifact_store`, `AWS/modules/ecs_fargate_service`). ARNs are built from `data.aws_partition`, so the same code plans in `aws` and `aws-us-gov`, and the S3 hostname is built from region, partition DNS suffix and a FIPS switch. GovCloud was checked with mocked plans that override the partition to `aws-us-gov` and the region to `us-gov-west-1`. A CI job fails if a literal `arn:aws:` appears in either module.
+These four additions are lab and reference work, validated on one machine and in CI where noted. They have not been applied to a real AWS or GovCloud account.
+
+**Partition-aware AWS modules** (`AWS/modules/partition_aware_artifact_store`, `AWS/modules/ecs_fargate_service`). ARNs are built from `data.aws_partition`, so the same code plans in `aws` and `aws-us-gov`, and the S3 hostname is built from region, partition DNS suffix and a FIPS switch. GovCloud checks use mocked plans overriding the partition to `aws-us-gov` and region to `us-gov-west-1`; there has been no real GovCloud plan or apply. The FIPS endpoint hostname is built by rule and has not been tested against a live endpoint. A CI job fails if a literal `arn:aws:` appears in either module.
 
 ```text
 $ cd AWS/modules/partition_aware_artifact_store && terraform test
