@@ -1,6 +1,6 @@
 # ml_training_nodegroup
 
-A GPU node group for model training on an existing EKS cluster, plus the encrypted bucket training jobs write checkpoints to. Terraform validation and mocked plan tests only; nothing here has been applied to a real account.
+A GPU node group for model training on an existing EKS cluster, plus the encrypted bucket training jobs write checkpoints to. Validation and mocked plan tests are included; this module has not been applied to a real account.
 
 ## Use it
 

@@ -9,9 +9,9 @@ cd drills/pull-the-plug
 ./drill.sh
 ```
 
-Starts two nginx "data centers" behind a health-checking HAProxy that stands in for a global traffic manager, sends a request every 100 ms, stops the primary, then restarts it. Prints how many requests failed and how long failover and failback took. HAProxy is a stand-in: the matching Akamai configuration is `Akamai/modules/gtm_failover` (validated and plan-tested, never applied). The runbook is `docs/pull-the-plug-runbook.md`.
+Starts two nginx "data centers" behind a health-checking HAProxy that stands in for a global traffic manager, sends a request every 100 ms, stops the primary, then restarts it. Prints how many requests failed and how long failover and failback took. HAProxy is a stand-in: the matching Akamai configuration is `Akamai/modules/gtm_failover` (validated and plan-tested, not applied to an Akamai property). The runbook is `docs/pull-the-plug-runbook.md`.
 
-One laptop run: 315 requests, 4 failed, failover 4.1 s (includes the time `docker stop` takes to stop nginx), failback 1.8 s. These numbers move between runs and say nothing about a real data center or an Akamai property.
+One local run: 315 requests, 4 failed, failover 4.1 s (including the time `docker stop` takes to stop nginx), and failback 1.8 s. These are drill measurements, not production data-center results.
 
 ## apache-upgrade: upgrade httpd behind a gate
 
@@ -32,6 +32,6 @@ python3 drill.py
 
 A legacy stack and a "cloud" stack run side by side, each with its own Postgres. The drill seeds 50,000 orders in the legacy database, copies them with `pg_dump`, and compares a row count and a checksum before any traffic moves. Then it shifts traffic through a proxy in steps (10%, 50%), stops the new app at 50% to stand in for a bad release, rolls traffic back to 0%, restores the app and runs the shift again to 100%, sending a request every 100 ms and printing a table per step.
 
-One laptop run: the copy matched (50,000 rows, same checksum), and the final step served 39 of 39 requests from the cloud side with no failures. No request failed at any step, because the proxy's health checks and retries hid the stopped app from the client. That tells you the rollback mechanism works, not that a real release would be this quiet.
+One local run: the copy matched (50,000 rows, same checksum), and the final step served 39 of 39 requests from the cloud side with no failures. No request failed at any step because the proxy's health checks and retries hid the stopped app from the client. These results describe this controlled drill, not a production migration.
 
 Limits: the proxy weights stand in for weighted DNS or a global traffic manager, which add caching delay this drill does not have. The "data copy" is a one-time dump of a quiet database, not a live replication stream with writes in flight. The plan it follows is `docs/on-prem-to-cloud-migration-plan.md`.
