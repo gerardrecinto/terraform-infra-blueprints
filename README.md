@@ -491,6 +491,8 @@ The AWS and Azure modules are also validated with OpenTofu 1.13.9 (`tofu init -b
 
 `AWS/cloudformation/s3-lifecycle-bucket.yaml` is the same bucket intent as the S3 lifecycle module, written in CloudFormation: KMS customer-managed key with rotation, versioning, public access block, Glacier Deep Archive transition after a set number of days, and a TLS-only bucket policy. It passes `cfn-lint` 1.60.0 and a Trivy config scan at HIGH and CRITICAL. My first version used SSE-S3 and Trivy flagged AWS-0132, so it now uses a customer-managed key. Nothing here was deployed to an AWS account.
 
+Noncurrent versions are retained by default. Set `ExpireNoncurrentVersions` to `true` to permanently delete them after `ExpireNoncurrentAfterDays`. `DeletionPolicy: Retain` keeps the bucket when its stack is deleted; it does not prevent an enabled S3 lifecycle rule from expiring object versions.
+
 ## License
 
 MIT
