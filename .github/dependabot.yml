@@ -1,7 +1,23 @@
 version: 2
 updates:
   - package-ecosystem: "terraform"
-    directory: "/"
+    directories:
+      - "/AWS/modules/*"
+      - "/AWS/workflows/*"
+      - "/Akamai/modules/*"
+      - "/AliCloud/modules/*"
+      - "/AliCloud/workflows/*"
+      - "/Azure/modules/*"
+      - "/Azure/workflows/*"
+      - "/Cloudflare/modules/*"
+      - "/Dynatrace/modules/*"
+      - "/GCP/modules/*"
+      - "/GCP/workflows/*"
+      - "/OpenStack/modules/*"
+      - "/OpenStack/workflows/*"
+      - "/on-prem/modules/*"
+      - "/on-prem/workflows/*"
+      - "/secure-connectivity/modules/*"
     schedule:
       interval: "weekly"
   - package-ecosystem: "npm"
