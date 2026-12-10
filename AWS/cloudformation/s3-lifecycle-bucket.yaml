@@ -1,7 +1,8 @@
 AWSTemplateFormatVersion: "2010-09-09"
 Description: >-
-  Private, encrypted, versioned S3 bucket that moves objects to Glacier Deep Archive
-  after a set number of days. Same intent as the s3 lifecycle Terraform module in this repo.
+  Private, encrypted, versioned S3 bucket that moves current objects to Glacier Deep
+  Archive after a set number of days. Noncurrent versions are retained unless expiration
+  is explicitly enabled. Same intent as the s3 lifecycle Terraform module in this repo.
 
 Parameters:
   BucketName:
@@ -17,7 +18,19 @@ Parameters:
     Type: Number
     Default: 90
     MinValue: 1
-    Description: Days before old object versions are deleted.
+    Description: Days after a version becomes noncurrent before deletion, when expiration is enabled.
+  ExpireNoncurrentVersions:
+    Type: String
+    Default: "false"
+    AllowedValues:
+      - "true"
+      - "false"
+    Description: >-
+      Set to true to permanently delete noncurrent versions after ExpireNoncurrentAfterDays.
+      DeletionPolicy Retain does not prevent lifecycle expiration.
+
+Conditions:
+  EnableNoncurrentVersionExpiration: !Equals [!Ref ExpireNoncurrentVersions, "true"]
 
 Resources:
   BucketKey:
@@ -62,7 +75,10 @@ Resources:
               - StorageClass: DEEP_ARCHIVE
                 TransitionInDays: !Ref ArchiveAfterDays
             NoncurrentVersionExpiration:
-              NoncurrentDays: !Ref ExpireNoncurrentAfterDays
+              Fn::If:
+                - EnableNoncurrentVersionExpiration
+                - NoncurrentDays: !Ref ExpireNoncurrentAfterDays
+                - !Ref AWS::NoValue
             AbortIncompleteMultipartUpload:
               DaysAfterInitiation: 7
 

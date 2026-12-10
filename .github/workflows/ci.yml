@@ -212,3 +212,6 @@ jobs:
 
       - name: Lint
         run: cfn-lint AWS/cloudformation/*.yaml
+
+      - name: Check S3 lifecycle version expiration defaults
+        run: python tests/test_cloudformation_s3_lifecycle.py
