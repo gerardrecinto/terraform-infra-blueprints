@@ -21,10 +21,10 @@ resource "helm_release" "metallb" {
   namespace        = "metallb-system"
   create_namespace = true
 
-  set {
+  set = [{
     name  = "speaker.frr.enabled"
     value = "false"
-  }
+  }]
 
   wait          = true
   wait_for_jobs = true
@@ -86,30 +86,28 @@ resource "helm_release" "nginx_ingress" {
   namespace        = "ingress-nginx"
   create_namespace = true
 
-  set {
-    name  = "controller.service.type"
-    value = "LoadBalancer"
-  }
-
-  set {
-    name  = "controller.service.loadBalancerIP"
-    value = var.ingress_ip
-  }
-
-  set {
-    name  = "controller.replicaCount"
-    value = tostring(var.ingress_replica_count)
-  }
-
-  set {
-    name  = "controller.config.use-forwarded-headers"
-    value = "\"true\""
-  }
-
-  set {
-    name  = "controller.config.compute-full-forwarded-for"
-    value = "\"true\""
-  }
+  set = [
+    {
+      name  = "controller.service.type"
+      value = "LoadBalancer"
+    },
+    {
+      name  = "controller.service.loadBalancerIP"
+      value = var.ingress_ip
+    },
+    {
+      name  = "controller.replicaCount"
+      value = tostring(var.ingress_replica_count)
+    },
+    {
+      name  = "controller.config.use-forwarded-headers"
+      value = "\"true\""
+    },
+    {
+      name  = "controller.config.compute-full-forwarded-for"
+      value = "\"true\""
+    }
+  ]
 
   wait    = true
   timeout = 180
