@@ -9,6 +9,7 @@ It is for platform and DevOps engineers who want reviewed Terraform modules to r
 ```bash
 git clone https://github.com/gerardrecinto/terraform-infra-blueprints.git
 cd terraform-infra-blueprints/AWS/modules/s3_lifecycle
+terraform version  # Use 1.7 or newer before running init.
 terraform init -backend=false
 terraform validate
 ```
