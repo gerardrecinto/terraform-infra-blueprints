@@ -4,7 +4,6 @@ misconfigurations:
   - id: AWS-0104
     paths:
       - AWS/modules/opensearch/main.tf
-      - AWS/modules/privatelink/main.tf
       - secure-connectivity/modules/access-gateway/main.tf
     statement: Unrestricted egress. The module does not know the destinations. Narrow it in the calling stack.
   - id: AWS-0053

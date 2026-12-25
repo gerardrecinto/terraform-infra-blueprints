@@ -76,6 +76,13 @@ resource "aws_opensearch_domain" "this" {
     log_type                 = "SEARCH_SLOW_LOGS"
   }
 
+  # Who logged in and what was refused. It also has to be switched on once in
+  # Dashboards, under Security > Audit logs.
+  log_publishing_options {
+    cloudwatch_log_group_arn = aws_cloudwatch_log_group.opensearch.arn
+    log_type                 = "AUDIT_LOGS"
+  }
+
   tags = merge(var.tags, {
     Environment = var.environment
     Terraform   = "true"
