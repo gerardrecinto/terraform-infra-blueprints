@@ -50,12 +50,10 @@ resource "aws_security_group" "endpoint" {
     }
   }
 
-  egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+  # An endpoint only answers, and answers to allowed inbound traffic always pass.
+  # The empty list also removes the rule from groups that already have it;
+  # leaving egress out would keep it there.
+  egress = []
 
   tags = merge(var.tags, {
     Name = "${var.service_name}-endpoint-sg"

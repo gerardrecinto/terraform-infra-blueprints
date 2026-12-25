@@ -16,12 +16,11 @@ Sources: [AKS network policies](https://learn.microsoft.com/en-us/azure/aks/use-
 
 ## Findings still open in the repository-wide scan
 
-The October 29 review with Trivy 0.74.0 found eleven HIGH/CRITICAL results before this change. Five are addressed here: unrestricted standalone AKS API exposure, missing explicit enterprise RBAC, missing enterprise network policy, missing snapshot customer-managed encryption, and missing ALB malformed-header dropping. Six remain:
+The October 29 review with Trivy 0.74.0 found eleven HIGH/CRITICAL results before this change. Five are addressed here: unrestricted standalone AKS API exposure, missing explicit enterprise RBAC, missing enterprise network policy, missing snapshot customer-managed encryption, and missing ALB malformed-header dropping. The PrivateLink endpoint egress was closed later. Five remain:
 
 | Finding and location | Review and next action |
 |---|---|
 | AWS-0104, `AWS/modules/opensearch/main.tf` | All-protocol internet egress is broader than necessary. Identify actual domain egress requirements and test explicit destinations before tightening. This is not accepted as harmless or suppressed. |
-| AWS-0104, `AWS/modules/privatelink/main.tf` | Interface endpoint security-group egress is broad. Review and test the consumer/service direction and remove unnecessary outbound permissions. No suppression added. |
 | AWS-0104, `secure-connectivity/modules/access-gateway/main.tf` | Gateway outbound access is restricted to TCP 443 but any IPv4 destination for SSM and package repositories. This is a documented tradeoff, not identity-aware destination restriction. Prefer reviewed VPC endpoints and endpoint security groups where feasible. No suppression added. |
 | AWS-0164, `secure-connectivity/modules/network/main.tf` | The public-subnet example autoassigns public addresses. Private compute uses separate private subnets. Callers must decide whether automatic public addressing is necessary. No suppression added. |
 | AWS-0053, `secure-connectivity/modules/nginx-public-service/main.tf` | This module intentionally creates an internet-facing ALB for a public web service. Its public purpose does not establish authorization, application security or DDoS readiness. No suppression added. |
