@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCP Terraform run walkthrough: what happens to a change</title>
+<meta name="description" content="Pick a change and an environment, then see which role HCP Terraform uses, which policies run and who has to confirm.">
+<link rel="canonical" href="https://gerardrecinto.github.io/terraform-infra-blueprints/hcp-terraform.html">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314b8a6'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f8fafc,#070d1a);--panel:light-dark(#fff,#0d1526);--line:light-dark(#cbd5e1,#2a3a5c);--fg:light-dark(#0f172a,#e8eefc);--mute:light-dark(#475569,#9fb0cc);--brand:light-dark(#0f766e,#2dd4bf);--ok:light-dark(#047857,#34d399);--err:light-dark(#b91c1c,#fca5a5);--warn:light-dark(#92400e,#fcd34d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main,header{max-width:760px;margin:0 auto;padding:0 16px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:16px;font-size:14px}
+a{color:var(--brand)}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.02em;margin:40px 0 12px}
+h2{font-size:22px;margin:48px 0 8px}
+p{color:var(--mute);margin:0 0 20px}
+button{font:600 14px system-ui;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--brand);color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+button:focus-visible,a:focus-visible,pre:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+fieldset{border:0;padding:0;margin:0 0 16px;display:flex;flex-wrap:wrap;gap:8px}
+legend{font-size:14px;color:var(--mute);margin-bottom:6px;padding:0}
+ol{list-style:none;margin:24px 0 0;padding:0;border-left:2px solid var(--line)}
+li{position:relative;padding:0 0 22px 24px}
+li::before{content:"";position:absolute;left:-7px;top:7px;width:12px;height:12px;border-radius:50%;background:var(--brand)}
+li.ok::before{background:var(--ok)}li.stop::before{background:var(--err)}li.wait::before{background:var(--warn)}
+li b{display:block}li.stop b{color:var(--err)}li.wait b{color:var(--warn)}li.ok b{color:var(--ok)}
+li span{color:var(--mute);display:block}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;overflow-wrap:anywhere}
+li ul{margin:6px 0 0;padding:0;list-style:none}li ul li{padding:2px 0;font-size:14px}li ul li::before{display:none}
+pre{background:#0b1220;color:#e2e8f0;padding:14px;border-radius:8px;overflow:auto}
+@media (prefers-reduced-motion:no-preference){ol.in>li{animation:in .3s both;animation-delay:calc(var(--i)*70ms)}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header><a href="./">All modules</a><button id="theme" type="button">Switch theme</button></header>
+<main>
+<h1>What happens to a Terraform change on its way to prod</h1>
+<p>Pick a change and where it runs. This is a simulation of the <a href="https://github.com/gerardrecinto/terraform-infra-blueprints/tree/main/hcp-terraform">configuration in this repo</a>. It is not connected to HCP Terraform or AWS.</p>
+<fieldset id="change"><legend>Change</legend></fieldset>
+<fieldset id="env"><legend>Environment</legend></fieldset>
+<fieldset id="event"><legend>Started by</legend></fieldset>
+<ol id="steps" aria-live="polite"></ol>
+<noscript><p>This walkthrough needs JavaScript. The <a href="https://github.com/gerardrecinto/terraform-infra-blueprints/tree/main/hcp-terraform#what-gets-created">README has the same flow as a diagram</a>.</p></noscript>
+<h2>Run the real policies yourself</h2>
+<p>This plans a good change and a bad one with fake AWS keys, then runs the policies on the real plan. No account needed. You need Terraform 1.11 or newer, OPA and jq.</p>
+<pre tabindex="0" aria-label="Commands">git clone https://github.com/gerardrecinto/terraform-infra-blueprints
+cd terraform-infra-blueprints/hcp-terraform
+./demo.sh</pre>
+</main>
+<script>
+const changes = {
+  subnet: { label: "Add a subnet", layer: "network", plan: "1 to add, 0 to change, 0 to destroy", fail: () => [], warn: [] },
+  ssh: { label: "Open SSH, big instance", layer: "service", plan: "2 to add, 0 to change, 0 to destroy", warn: [],
+    fail: env => ["aws_security_group.ssh opens ports 22-22 to 0.0.0.0/0"].concat(env === "prod" ? [] : ["aws_instance.big uses m7i.8xlarge. Non-prod stops at large"]) },
+  nat: { label: "Add a NAT gateway", layer: "network", plan: "1 to add, 0 to change, 0 to destroy", fail: () => [], warn: ["aws_nat_gateway.extra adds a NAT gateway, which bills hourly and per GB"] },
+  rename: { label: "Rename the bucket", layer: "service", plan: "1 to add, 0 to change, 1 to destroy", warn: [],
+    fail: env => env === "prod" ? ["aws_s3_bucket.artifacts would be deleted in prod (delete+create)"] : [] },
+};
+const envs = { dev: "dev", staging: "staging", prod: "prod" };
+const events = { pr: "Pull request", merge: "Merge to main" };
+const pick = { change: "subnet", env: "dev", event: "pr" };
+
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+
+function steps() {
+  const c = changes[pick.change], ws = `${c.layer}-${pick.env}`, pr = pick.event === "pr", fail = c.fail(pick.env), out = [];
+  out.push([pr ? "Plan-only run starts" : "Run queued", `Only files under stacks/${c.layer} changed, so only ${c.layer} workspaces start. This one is ${ws}.`]);
+  out.push(["Plan role assumed", `AWS trusts the token for workspace:${ws}:run_phase:plan. This role can read and nothing else. It lasts one hour at most.`]);
+  out.push([`Plan: ${c.plan}`, "Runs on HCP Terraform workers against the state this workspace holds."]);
+  if (c.warn.length) out.push(["Advisory policy spoke up", "The run goes on.", "wait", c.warn]);
+  if (fail.length) return out.concat([["Mandatory policy failed. Run stopped", "Nothing changed in AWS. Fix the code and push again.", "stop", fail]]);
+  out.push(["Mandatory policies passed", "Tags, public ports, instance size and prod deletes.", "ok"]);
+  if (pr) return out.concat([["Result posted on the pull request", "A plan-only run can never apply. Merge to start a real one.", "ok"]]);
+  if (pick.env !== "dev") out.push(["Waiting for a person", `${ws} does not apply by itself. Someone reads the plan and confirms.`, "wait"]);
+  out.push(["Apply role assumed", `A second role, trusted only for run_phase:apply. It can write, in one region, to ${c.layer} resources.`]);
+  out.push(["Applied", "New state version saved. Drift checks now compare AWS with it.", "ok"]);
+  if (c.layer === "network") out.push([`service-${pick.env} run queued`, "The run trigger fires because service reads the VPC ID. That run waits for a person, even in dev.", "wait"]);
+  return out;
+}
+
+function draw() {
+  const ol = document.getElementById("steps");
+  ol.className = "in";
+  ol.replaceChildren(...steps().map(([title, text, cls, list], i) => {
+    const li = el("li", "", cls);
+    li.style.setProperty("--i", i);
+    li.append(el("b", title), el("span", text));
+    if (list) { const ul = el("ul"); list.forEach(t => { const x = el("li"); x.append(el("code", t)); ul.append(x); }); li.append(ul); }
+    return li;
+  }));
+}
+
+for (const [id, options] of Object.entries({ change: Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v.label])), env: envs, event: events })) {
+  const box = document.getElementById(id);
+  for (const [key, label] of Object.entries(options)) {
+    const b = el("button", label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", pick[id] === key);
+    b.onclick = () => { pick[id] = key; box.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); };
+    box.append(b);
+  }
+}
+document.getElementById("theme").onclick = () => {
+  const dark = document.documentElement.dataset.theme ? document.documentElement.dataset.theme === "dark" : matchMedia("(prefers-color-scheme:dark)").matches;
+  document.documentElement.dataset.theme = dark ? "light" : "dark";
+};
+draw();
+</script>
+</body>
+</html>
