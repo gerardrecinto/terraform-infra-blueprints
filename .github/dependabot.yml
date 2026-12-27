@@ -18,7 +18,6 @@ updates:
       - "/hcp-terraform"
       - "/hcp-terraform/modules/*"
       - "/hcp-terraform/stacks/*"
-      - "/hcp-terraform/examples/*"
       - "/on-prem/modules/*"
       - "/on-prem/workflows/*"
       - "/secure-connectivity/modules/*"

@@ -18,18 +18,6 @@ misconfigurations:
     paths:
       - secure-connectivity/modules/network/main.tf
     statement: Public subnets assign public IPs on launch. The private subnets do not.
-  - id: AWS-0107
-    paths:
-      - hcp-terraform/examples/bad-change/main.tf
-    statement: Open SSH is the point. demo.sh checks that the policies stop this change.
-  - id: AWS-0131
-    paths:
-      - hcp-terraform/examples/bad-change/main.tf
-    statement: Never applied. This file exists to fail the policy checks.
-  - id: AWS-0028
-    paths:
-      - hcp-terraform/examples/bad-change/main.tf
-    statement: Never applied. This file exists to fail the policy checks.
   - id: AWS-0132
     paths:
       - hcp-terraform/stacks/service/main.tf
