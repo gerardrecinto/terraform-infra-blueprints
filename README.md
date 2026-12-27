@@ -16,6 +16,10 @@ terraform validate
 
 This needs git and Terraform 1.7 or later. It uses no cloud credentials and creates nothing. The first `init` downloads the AWS provider and can take a few minutes. CI runs this module validation and the credential-free mocked plan tests below on Terraform 1.9.8.
 
+## HCP Terraform (Terraform Cloud), dev to prod
+
+[`hcp-terraform/`](hcp-terraform) sets up workspaces, run triggers, OPA policies, drift checks and keyless AWS login. Pull requests get a plan, and prod waits for a person. `./demo.sh` runs the policies on a real plan with no account. [Walk through a run in your browser](https://gerardrecinto.github.io/terraform-infra-blueprints/hcp-terraform.html).
+
 ## What it does
 
 - Gives you modules and workflows for Kubernetes, storage tiering, private connectivity and observability, with every input described and many checked at plan time.

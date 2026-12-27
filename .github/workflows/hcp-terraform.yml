@@ -1,0 +1,43 @@
+name: HCP Terraform example
+
+on:
+  push:
+    branches: [main]
+    paths: ["hcp-terraform/**", ".github/workflows/hcp-terraform.yml"]
+  pull_request:
+    paths: ["hcp-terraform/**", ".github/workflows/hcp-terraform.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test config and policies, no accounts
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: hcp-terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: "1.17.3"
+          terraform_wrapper: false
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: "1.23.3"
+      - run: terraform fmt -check -recursive
+      - name: Policy tests
+        run: opa check --strict policies && opa test policies
+      - name: Terraform tests
+        run: |
+          export TF_PLUGIN_CACHE_DIR="$RUNNER_TEMP/plugins"; mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          for dir in . modules/aws-oidc-roles stacks/network stacks/service; do
+            echo "== $dir"
+            terraform -chdir="$dir" init -backend=false -input=false -no-color >/dev/null
+            terraform -chdir="$dir" validate -no-color
+            terraform -chdir="$dir" test -no-color
+          done
+      - name: Plan a good and a bad change, then run the policies on both
+        run: ./demo.sh

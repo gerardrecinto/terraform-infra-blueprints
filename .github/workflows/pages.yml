@@ -3,7 +3,7 @@ name: Pages
 on:
   push:
     branches: [main]
-    paths: ["site/**", "AWS/**", "Azure/**", "GCP/**", "AliCloud/**", "OpenStack/**", "on-prem/**", "secure-connectivity/**", "live/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "AWS/**", "Azure/**", "GCP/**", "AliCloud/**", "OpenStack/**", "on-prem/**", "secure-connectivity/**", "live/**", "hcp-terraform/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

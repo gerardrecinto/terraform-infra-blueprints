@@ -3,6 +3,7 @@ root, dest = sys.argv[1], sys.argv[2]
 os.makedirs(dest, exist_ok=True)
 import shutil
 shutil.copyfile(os.path.join(root, 'site', 'index.html'), os.path.join(dest, 'index.html'))
+shutil.copyfile(os.path.join(root, 'site', 'hcp-terraform.html'), os.path.join(dest, 'hcp-terraform.html'))
 shutil.copyfile(os.path.join(root, 'site', 'og.png'), os.path.join(dest, 'og.png'))
 out = os.path.join(dest, 'catalog.json')
 def blocks(text, kw):
