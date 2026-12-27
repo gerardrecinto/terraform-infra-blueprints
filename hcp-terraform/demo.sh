@@ -17,11 +17,11 @@ trap 'rm -rf "$work"' EXIT
 unset AWS_PROFILE AWS_SESSION_TOKEN
 export AWS_ACCESS_KEY_ID=fake AWS_SECRET_ACCESS_KEY=fake AWS_EC2_METADATA_DISABLED=true TF_IN_AUTOMATION=1
 
-# plan <source dir> <workspace name> [terraform args...]
+# plan <source file or dir> <workspace name> [terraform args...]
 plan() {
   local dir="$work/$2"
   mkdir -p "$dir"
-  cp "$1"/*.tf "$dir"/
+  if [ -d "$1" ]; then cp "$1"/*.tf "$dir"/; else cp "$1" "$dir/main.tf"; fi
   # Swap the HCP Terraform backend for local state and stop the provider checking the fake keys.
   cat > "$dir/local_override.tf" <<'HCL'
 terraform {
@@ -59,7 +59,7 @@ plan stacks/network network-dev -var region=us-west-2 -var environment=dev -var 
 check network-dev
 
 echo "2. a bad change, dev workspace"
-plan examples/bad-change service-dev
+plan examples/bad-change.tf.example service-dev
 if check service-dev; then
   echo "the bad change passed, so the policies are broken" >&2
   exit 1
